@@ -44,6 +44,7 @@
 #include "TPie.h"
 
 #include "../ePICStyle.C"
+#include "../ParentFinder.C"
 
 void epPlots()
 {
@@ -51,13 +52,13 @@ void epPlots()
     gROOT->ProcessLine("SetePICStyle()");
     gStyle->SetOptStat(0);
 
-    //TString infile="../eicReconOutput/SimCampaign_JPsiMuMu_10ifb_10x130ep_Pruned.root";
+    //TString infile="../eicReconOutput/EICreconOut_JPsiMuMu_10ifb_10x130ep_Pruned.root";
     //TString infile="reconOut/mu-pi_20-100GeV_reconOut_Pruned.root";
-    TString infile="../dis_background/DIS_Q2_1_100_10x250ep_Pruned.root";
+    TString infile="../dis_background/DIS_Q2_1_100_10x130ep_Pruned.root";
 
-    //std::string outfilename = "outputs/SimCampaign_JPsiMuMu_10ifb_10x130ep_epPlots.root";
+    //std::string outfilename = "outputs/EICreconOut_JPsiMuMu_10ifb_10x130ep_epPlots.root";
     //std::string outfilename = "outputs/mu-pi_20-100GeV_epPlots.root";
-    std::string outfilename = "outputs/DIS_Q2_1_100_10x250ep_epPlots.root";
+    std::string outfilename = "outputs/DIS_Q2_1_100_10x130ep_epPlots.root";
 
     double EndcapNHcal_Factor = 1.0/6.0;
 
@@ -169,25 +170,30 @@ void epPlots()
     TH1D *allParticlesTrueP = new TH1D("allParticlesTrueP","Momentum of all Generated Particles; p [GeV/c]; Counts",50,0.,100.);
     TH1D *allParticlesTrueP_PC = new TH1D("allParticlesTrueP_PC","Momentum of all Reconstructed Particles post cuts; p [GeV/c]; Counts",50,0.,100.);
 
-    TH2D *allParticlesTrueEtaP =  new TH2D("allParticlesTrueEtaP", "Momentum of all Generated Particles against Eta; p [GeV/c]; eta",50,0.,100.,100,-5.,5);
-    TH2D *allParticlesTrueEtaP_PC =  new TH2D("allParticlesTrueEtaP_PC", "Momentum of all Reconstructed Particles against Eta post cuts; p [GeV/c]; eta",50,0.,100.,100,-5.,5);
+    TH2D *allParticlesTrueEtaP =  new TH2D("allParticlesTrueEtaP", "Momentum of all Generated Particles against Eta; #eta; p [GeV/c]",100.,-5.,5.,50.,0.,100.);
+    TH2D *allParticlesTrueEtaP_PC =  new TH2D("allParticlesTrueEtaP_PC", "Momentum of all Reconstructed Particles against Eta post cuts; #eta; p [GeV/c]",100.,-5.,5.,50.,0.,100.);
 
     TH1D *protonRecP = new TH1D("protonP","Reconstructed Proton Momentum; p [GeV/c]; Counts",50,0.,100.);
     TH1D *electronRecP = new TH1D("electronP","Reconstructed Electron Momentum; p [GeV/c]; Counts",50,0.,100.);
     TH1D *pionRecP = new TH1D("pionP","Reconstructed Pion Momentum; p [GeV/c]; Counts",50,0.,100.);
     TH1D *kaonRecP = new TH1D("kaonP","Reconstructed Kaon Momentum; p [GeV/c]; Counts",50,0.,100.);
 
-    TH1D *muonTrueP = new TH1D("muonTrueP","Momentum of Generated Muons;p [GeV/c]",50,0.,100.);
-    TH2D *muonTruePEta = new TH2D("muonTruePEta","Momentum of Generated Muons against eta; p [GeV/c]; eta",50,0.,100.,100,-5.,5);
+    TH1D *pionTrueP = new TH1D("pionTrueP","Momentum of Generated Pions; p [GeV/c]",50,0.,100.);
+    TH1D *pionTrueEta = new TH1D("pionTrueEta","Pseudo-rapidity of Generated Pions; eta; Counts",100,-5.,5.);
+    TH2D *pionTrueEtaP = new TH2D("pionTrueEtaP","Momentum of Generated Pions against eta; #eta; p [GeV/c]",100.,-5.,5.,50.,0.,100.);
 
-    TH2D *muonRecPEta = new TH2D("muonRecPEta","Reconstructed of Generated Muons against eta; p [GeV/c]; eta",50,0.,100.,100,-5.,5);
+    TH1D *muonTrueP = new TH1D("muonTrueP","Momentum of Generated Muons;p [GeV/c]",50,0.,100.);
+    TH1D *muonTrueEta = new TH1D("muonTrueEta","Pseudo-rapidity of Generated Muons; eta; Counts",100,-5.,5.);
+    TH2D *muonTrueEtaP = new TH2D("muonTrueEtaP","Momentum of Generated Muons against eta; #eta; p [GeV/c]",100.,-5.,5.,50.,0.,100.);
+
+    TH2D *muonRecEtaP = new TH2D("muonRecEtaP","Reconstructed of Generated Muons against eta; #eta; p [GeV/c]",100.,-5.,5.,50.,0.,100.);
     TH1D *muonRecP = new TH1D("muonP","Reconstructed Muon Momentum; p [GeV/c]; Counts",50,0.,100.);
     
     TH1D *muonMomEff = new TH1D("muonMomEff","Efficency;Momentum (GeV/c)",50,0.,100.);
     TH1D *muonMomPur = new TH1D("muonMomPur","Purity;Momentum (GeV/c)",50,0.,100.);
 
-    TH2D *muonMomEtaEff = new TH2D("muonMomEtaEff","Efficency as a function of eta and momentum; p [GeV/c]; eta",50,0.,100.,100,-5.,5);
-    TH2D *muonMomEtaPur = new TH2D("muonMomEtaPur","Purity as a function of eta and momentum; p [GeV/c]; eta",50,0.,100.,100,-5.,5);
+    TH2D *muonMomEtaEff = new TH2D("muonMomEtaEff","Efficency as a function of eta and momentum; #eta; p [GeV/c]",100.,-5.,5.,50.,0.,100.);
+    TH2D *muonMomEtaPur = new TH2D("muonMomEtaPur","Purity as a function of eta and momentum; #eta; p [GeV/c]",100.,-5.,5.,50.,0.,100.);
 
     TH1D *muonRecMinusTrueP = new TH1D("muonRecMinusTrueP","Muon Momentum Difference; p [GeV/c]; Counts",100,-100.,100.);
 
@@ -207,6 +213,11 @@ void epPlots()
     TH2D *mupiEpTrueEcalvsEta = new TH2D("mupiEpTrueEcalvsEta","Ecal Energy vs Track Eta for all particles; eta;  E/p",100,-5.,5.,100,0.,2.0);
     TH2D *mupiEpRecEcalvsEta = new TH2D("mupiEpRecEcalvsEta","Ecal Energy vs Track Eta for all particles; eta;  E/p",100,-5.,5.,100,0.,2.0);
 
+    TH2D *muonEpTrueEcalvsEta = new TH2D("muonEpTrueEcalvsEta","Ecal Energy vs Track Eta for Muons; eta;  E/p",100,-5.,5.,100,0.,2.0);
+    TH2D *muonEpRecEcalvsEta = new TH2D("muonEpRecEcalvsEta","Ecal Energy vs Track Eta for Muons; eta;  E/p",100,-5.,5.,100,0.,2.0);
+    TH2D *pionEpTrueEcalvsEta = new TH2D("pionEpTrueEcalvsEta","Ecal Energy vs Track Eta for Pions; eta;  E/p",100,-5.,5.,100,0.,2.0);
+    TH2D *pionEpRecEcalvsEta = new TH2D("pionEpRecEcalvsEta","Ecal Energy vs Track Eta for Pions; eta;  E/p",100,-5.,5.,100,0.,2.0);
+
     // Hcal ep Plots by particle
     TH2D *protonEpTrueHcal = new TH2D("protonEpTrueHcal","Hcal Energy vs Track Momentum for Protons; p;  E/p",50,0.,100.,200,0.,2.0);
     TH2D *electronEpTrueHcal = new TH2D("electronEpTrueHcal","Hcal Energy vs Track Momentum for Electrons; p;  E/p",50,0.,100.,100,0.,2.0);
@@ -222,6 +233,11 @@ void epPlots()
 
     TH2D *mupiEpTrueHcalvsEta = new TH2D("mupiEpTrueHcalvsEta","Hcal Energy vs Track Eta for all particles; eta;  E/p",100,-5.,5.,100,0.,2.0);
     TH2D *mupiEpRecHcalvsEta = new TH2D("mupiEpRecHcalvsEta","Hcal Energy vs Track Eta for all particles; eta;  E/p",100,-5.,5.,100,0.,2.0);
+
+    TH2D *muonEpTrueHcalvsEta = new TH2D("muonEpTrueHcalvsEta","Hcal Energy vs Track Eta for Muons; eta;  E/p",100,-5.,5.,100,0.,2.0);
+    TH2D *muonEpRecHcalvsEta = new TH2D("muonEpRecHcalvsEta","Hcal Energy vs Track Eta for Muons; eta;  E/p",100,-5.,5.,100,0.,2.0);
+    TH2D *pionEpTrueHcalvsEta = new TH2D("pionEpTrueHcalvsEta","Hcal Energy vs Track Eta for Pions; eta;  E/p",100,-5.,5.,100,0.,2.0);
+    TH2D *pionEpRecHcalvsEta = new TH2D("pionEpRecHcalvsEta","Hcal Energy vs Track Eta for Pions; eta;  E/p",100,-5.,5.,100,0.,2.0);
 
     // Ecal vs Hcal energy Plots by particle
     TH2D *protonEpTrueEHcal = new TH2D("protonEpTrueEHcal","Ecal Energy vs Hcal Energy for Protons; E/p;  E/p",100,0.,2.0,100,0.,2.0);
@@ -336,8 +352,11 @@ void epPlots()
     double EcalHits = 0.;
     double HcalHits = 0.;
 
-    double trueParticles[5] = {0,0,0,0,0};
-    double totalParticles[5] = {0,0,0,0,0};
+    bool trackAssociated = false;
+
+    int allParticles = 0;
+    double trueParticles[5] = {0,0,0,0,0};  // Counts the number of each of the five main particles at the start
+    double totalParticles[5] = {0,0,0,0,0}; // Counts the the number of total particles after each cut
     double muons[5] = {0,0,0,0,0};
     double pions[5] = {0,0,0,0,0};
     double kaons[5] = {0,0,0,0,0};
@@ -372,43 +391,57 @@ void epPlots()
       JPsiMomR = TVector3(0.,0.,0.);
       JPsi4MomR.SetPxPyPzE(0.,0.,0.,0.);
 
-      for(unsigned int i=0; i<partGenStat.GetSize(); i++)
-      {       
-        if (partGenStat[i] == 1)
-        {
-            partEng = sqrt(pow(partMomX[i],2) + pow(partMomY[i],2) + pow(partMomZ[i],2) + pow(partMass[i],2)); // Energy of Monte Carlo particle
-            double partEta = TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta();
-
-            if (partEta < -4 || partEta > 4) continue;
-            if (TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag() < 0.05 || TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag() > 100) continue;
-          
-            allParticlesTrueP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
-            allParticlesTrueEtaP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag(), TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta());
-
-            switch (TMath::Abs(partPdg[i]))
+        for(unsigned int i=0; i<partGenStat.GetSize(); i++)
+        {       
+            trackAssociated = false;
+            for (unsigned int j=0; j<simuAssoc.GetSize(); j++)
             {
-                case 13:
-                    trueParticles[0] += 1.;
-                    muonTrueP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
-                    muonTruePEta->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag(), TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta());
+                if (simuAssoc[j] == i)
+                {
+                    trackAssociated = true;
                     break;
-                case 211:
-                    trueParticles[1] += 1.;
-                    break;
-                case 321:
-                    trueParticles[2] += 1.;
-                    break;
-                case 2212:
-                    trueParticles[3] += 1.;
-                    break;
-                case 11:
-                    trueParticles[4] += 1.;
-                    break;
-                default:
-                    break;
+                }
+            }
+            if (partGenStat[i] == 1 || trackAssociated) // Only consider stable particles or those associated with a track
+            {
+                allParticles++;
+                partEng = sqrt(pow(partMomX[i],2) + pow(partMomY[i],2) + pow(partMomZ[i],2) + pow(partMass[i],2)); // Energy of Monte Carlo particle
+                double partEta = TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta();
+
+                if (partEta < -4 || partEta > 4) continue;
+                if (TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag() < 0.05 || TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag() > 100) continue;
+            
+                allParticlesTrueP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
+                allParticlesTrueEtaP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta(), TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
+
+                switch (TMath::Abs(partPdg[i]))
+                {
+                    case 13:
+                        trueParticles[0] += 1.;
+                        muonTrueP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
+                        muonTrueEtaP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta(), TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
+                        muonTrueEta->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta());
+                        break;
+                    case 211:
+                        trueParticles[1] += 1.;
+                        pionTrueP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
+                        pionTrueEta->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta());
+                        pionTrueEtaP->Fill(TVector3(partMomX[i],partMomY[i],partMomZ[i]).Eta(), TVector3(partMomX[i],partMomY[i],partMomZ[i]).Mag());
+                        break;
+                    case 321:
+                        trueParticles[2] += 1.;
+                        break;
+                    case 2212:
+                        trueParticles[3] += 1.;
+                        break;
+                    case 11:
+                        trueParticles[4] += 1.;
+                        break;
+                    default:
+                        break;
+                }
             }
         }
-      }
       
         for (int i = 0; i < trackPDG.GetSize(); i++)
         {
@@ -594,6 +627,10 @@ void epPlots()
                         pionHcalClusterSizeVsEta->Fill(recoMom.Eta(),HcalHits);
                         pionEHcalClusterSize->Fill(recoMom.Mag(),EcalHits+HcalHits);
                         pionEHcalClusterSizeVsEta->Fill(recoMom.Eta(),EcalHits+HcalHits);
+                        pionEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
+                        pionEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
+                        pionEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
+                        pionEpTrueHcalvsEta->Fill(trueMom.PseudoRapidity(), HCalEnergy/trueMom.Mag());
                         mupiEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
                         mupiEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
                         mupiEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
@@ -632,6 +669,10 @@ void epPlots()
                         muonHcalClusterSizeVsEta->Fill(recoMom.Eta(),HcalHits);
                         muonEHcalClusterSize->Fill(recoMom.Mag(),EcalHits+HcalHits);
                         muonEHcalClusterSizeVsEta->Fill(recoMom.Eta(),EcalHits+HcalHits);
+                        muonEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
+                        muonEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
+                        muonEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
+                        muonEpTrueHcalvsEta->Fill(trueMom.PseudoRapidity(), HCalEnergy/trueMom.Mag());
                         mupiEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
                         mupiEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
                         mupiEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
@@ -672,6 +713,8 @@ void epPlots()
                         pionEpTrueEcalPlusHcalvsEta->Fill(trueMom.PseudoRapidity(), (ECalEnergy/trueMom.Mag()));
                         pionEcalClusterSize->Fill(recoMom.Mag(),EcalHits);
                         pionEcalClusterSizeVsEta->Fill(recoMom.Eta(),EcalHits);
+                        pionEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
+                        pionEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
                         mupiEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
                         mupiEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
                         break;
@@ -692,6 +735,8 @@ void epPlots()
                         muonEpTrueEcalPlusHcalvsEta->Fill(trueMom.PseudoRapidity(), (ECalEnergy/trueMom.Mag()));
                         muonEcalClusterSize->Fill(recoMom.Mag(),EcalHits);
                         muonEcalClusterSizeVsEta->Fill(recoMom.Eta(),EcalHits);
+                        muonEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
+                        muonEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
                         mupiEpRecEcalvsEta->Fill(recoMom.PseudoRapidity(), ECalEnergy/recoMom.Mag());
                         mupiEpTrueEcalvsEta->Fill(trueMom.PseudoRapidity(), ECalEnergy/trueMom.Mag());
                         break;
@@ -731,6 +776,8 @@ void epPlots()
                         muonEpTrueEcalPlusHcalvsEta->Fill(trueMom.PseudoRapidity(), (HCalEnergy/trueMom.Mag()));
                         pionHcalClusterSize->Fill(recoMom.Mag(),HcalHits);
                         pionHcalClusterSizeVsEta->Fill(recoMom.Eta(),HcalHits);
+                        pionEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
+                        pionEpTrueHcalvsEta->Fill(trueMom.PseudoRapidity(), HCalEnergy/trueMom.Mag());
                         mupiEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
                         mupiEpTrueHcalvsEta->Fill(trueMom.PseudoRapidity(), HCalEnergy/trueMom.Mag());
                         break;
@@ -748,7 +795,9 @@ void epPlots()
                         muonEpTrueHcal->Fill(trueMom.Mag(), HCalEnergy/trueMom.Mag());
                         muonEpRecHcal->Fill(recoMom.Mag(), HCalEnergy/recoMom.Mag());
                         muonHcalClusterSize->Fill(recoMom.Mag(),HcalHits);  
-                        muonHcalClusterSizeVsEta->Fill(recoMom.Eta(),HcalHits);      
+                        muonHcalClusterSizeVsEta->Fill(recoMom.Eta(),HcalHits);    
+                        muonEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
+                        muonEpTrueHcalvsEta->Fill(trueMom.PseudoRapidity(), HCalEnergy/trueMom.Mag());  
                         mupiEpRecHcalvsEta->Fill(recoMom.PseudoRapidity(), HCalEnergy/recoMom.Mag());
                         mupiEpTrueHcalvsEta->Fill(trueMom.PseudoRapidity(), HCalEnergy/trueMom.Mag());
                         break;
@@ -808,7 +857,7 @@ void epPlots()
                     break;
             }
 
-            if (trackPDG[i] == 0 || trackPDG[i] == 13)
+            if (trackPDG[i] == 0 || TMath::Abs(trackPDG[i]) == 13)
             {
                 trackPIDCutPID->Fill(TMath::Abs(partPdg[simuAssoc[i]]));
                 totalParticles[1] += 1.;
@@ -914,7 +963,7 @@ void epPlots()
                         {
                             clusterSizePID->Fill(TMath::Abs(partPdg[simuAssoc[i]]));
                             allParticlesTrueP_PC->Fill(trueMom.Mag());
-                            allParticlesTrueEtaP_PC->Fill(trueMom.Mag(), trueMom.Eta());
+                            allParticlesTrueEtaP_PC->Fill(trueMom.Eta(), trueMom.Mag());
                             totalParticles[4] += 1.;
                             switch (TMath::Abs(partPdg[simuAssoc[i]]))
                             {
@@ -924,9 +973,9 @@ void epPlots()
                                     muonPostCutP->Fill(recoMom.Mag());
                                     muonRecMinusTrueP->Fill(recoMom.Mag()-trueMom.Mag());
                                     muonMomEff->Fill(trueMom.Mag());
-                                    muonMomEtaEff->Fill(trueMom.Mag(), trueMom.Eta());
+                                    muonMomEtaEff->Fill(trueMom.Eta(), trueMom.Mag());
                                     muonMomPur->Fill(trueMom.Mag());
-                                    muonMomEtaPur->Fill(trueMom.Mag(), trueMom.Eta());
+                                    muonMomEtaPur->Fill(trueMom.Eta(), trueMom.Mag());
                                     break;
                                 case 211:
                                     pions[4] += 1.;
@@ -965,20 +1014,21 @@ void epPlots()
     std::cout << "" << std::endl;
     std::cout << "Event Processing Complete" << std::endl;
     std::cout << "" << std::endl;
-    std::cout << "Particles Generated in Central Detector: " << sumTrueParticles << " | Initial Detected Particles: " << totalParticles[0] << " | Muons: " << muons[0] << " | Ratio: " << muons[0]/totalParticles[0] << std::endl;
+    std::cout << "Particles Generated in Central Detector: " << sumTrueParticles << " | Initial Detected Particles: " << totalParticles[0] << " | Pions: " << pions[0] << " | Muons: " << muons[0] << " | Ratio: " << muons[0]/totalParticles[0] << std::endl;
     std::cout << "" << std::endl;
     std::cout << "Efficiencies by particle type" << std::endl;
+    std::cout << "Non-muon: " << (totalParticles[0]-muons[0])/(sumTrueParticles-trueParticles[0]) << std::endl;
     std::cout << "Protons: " << protons[0]/trueParticles[3] << " | Electrons: " << electrons[0]/trueParticles[4] << " | Pions: " << pions[0]/trueParticles[1] << " | Kaons: " << kaons[0]/trueParticles[2] << " | Muons: " << muons[0]/trueParticles[0] << std::endl;
     std::cout << "Initital Purity of Muon Sample: " << muons[0]/totalParticles[0] <<  std::endl;
     std::cout << "Fake Rate of Muon Sample: " << (totalParticles[0]-muons[0])/totalParticles[0] <<  std::endl;
     std::cout << "" << std::endl;
-    std::cout << "After Track PID Cut: " << totalParticles[1] << " | Muons: " << muons[1] << " | Ratio: " << muons[1]/totalParticles[1] << std::endl;
-    std::cout << "After Energy, Mass and Eta Cut: " << totalParticles[2] << " | Muons: " << muons[2] << " | Ratio: " << muons[2]/totalParticles[2] << std::endl;
-    std::cout << "After E/p Cut: " << totalParticles[3] << " | Muons: " << muons[3] << " | Ratio: " << muons[3]/totalParticles[3] << std::endl;
-    std::cout << "After Cluster Size Cut: " << totalParticles[4] << " | Muons: " << muons[4] << " | Ratio: " << muons[4]/totalParticles[4] << std::endl;
+    std::cout << "After Track PID Cut: " << totalParticles[1] << " | Pions: " << pions[1] << " | Muons: " << muons[1] << " | Ratio: " << muons[1]/totalParticles[1] << " | Muon Efficiency: " << muons[1]/trueParticles[0] << " | Non-muon Efficiency: " << (totalParticles[1]-muons[1])/(sumTrueParticles-trueParticles[0])  << std::endl;
+    std::cout << "After Energy, Mass and Eta Cut: " << totalParticles[2] << " | Pions: " << pions[2] << " | Muons: " << muons[2] << " | Ratio: " << muons[2]/totalParticles[2] << " | Muon Efficiency: " << muons[2]/trueParticles[0] << " | Non-muon Efficiency: " << (totalParticles[2]-muons[2])/(sumTrueParticles-trueParticles[0])  << std::endl;
+    std::cout << "After E/p Cut: " << totalParticles[3] << " | Pions: " << pions[3] << " | Muons: " << muons[3] << " | Ratio: " << muons[3]/totalParticles[3] << " | Muon Efficiency: " << muons[3]/trueParticles[0] << " | Non-muon Efficiency: " << (totalParticles[3]-muons[3])/(sumTrueParticles-trueParticles[0])  << std::endl;
+    std::cout << "After Cluster Size Cut: " << totalParticles[4] << " | Pions: " << pions[4] << " | Muons: " << muons[4] << " | Ratio: " << muons[4]/totalParticles[4] << " | Muon Efficiency: " << muons[4]/trueParticles[0] << " | Non-muon Efficiency: " << (totalParticles[4]-muons[4])/(sumTrueParticles-trueParticles[0])  << std::endl;
     std::cout << "" << std::endl;
     std::cout << "Efficiencies by particle type after cuts" << std::endl;
-    std::cout << "Protons: " << protons[4]/trueParticles[3] << " | Electrons: " << electrons[4]/trueParticles[4] << " | Pions: " << pions[4]/trueParticles[1] << " | Kaons: " << kaons[4]/trueParticles[2] << " | Muons: " << muons[4]/trueParticles[0] << std::endl;
+    std::cout << "Protons: " << protons[4]/trueParticles[3] << " | Electrons: " << electrons[4]/trueParticles[4] << " | Pions: " << pions[4]/trueParticles[1] << " | Kaons: " << kaons[4]/trueParticles[2] << " | Muons: " << muons[4]/trueParticles[0] << " | Non-muon Efficiency: " << (totalParticles[4]-muons[4])/(sumTrueParticles-trueParticles[0])  << std::endl;
     std::cout << "Purity of Muon Sample after cuts: " << muons[4]/totalParticles[4] <<  std::endl;
     std::cout << "Fake Rate of Muon Sample after cuts: " << (totalParticles[4]-muons[4])/totalParticles[4] <<  std::endl;
     std::cout << "" << std::endl;
@@ -1518,7 +1568,7 @@ void epPlots()
     muonMomEff->Divide(muonTrueP);
     muonMomPur->Divide(allParticlesTrueP_PC);
 
-    muonMomEtaEff->Divide(muonTruePEta);
+    muonMomEtaEff->Divide(muonTrueEtaP);
     muonMomEtaPur->Divide(allParticlesTrueEtaP_PC);
 
     TCanvas *cMuonEffPur = new TCanvas("cMuonEffPur","cMuonEffPur",1100,800);
@@ -1663,6 +1713,8 @@ void epPlots()
     pionRecEta->Write();
     kaonRecEta->Write();
     muonRecEta->Write();
+    pionTrueEta->Write();
+    muonTrueEta->Write();
     ofile->cd("..");
     ofile->mkdir("momentum");
     ofile->cd("momentum");
@@ -1671,7 +1723,10 @@ void epPlots()
     pionRecP->Write();
     kaonRecP->Write();
     muonRecP->Write();
+    pionTrueP->Write();
     muonTrueP->Write();
+    pionTrueEtaP->Write();
+    muonTrueEtaP->Write();
     ofile->cd("..");
     ofile->mkdir("trueEcalEp");
     ofile->cd("trueEcalEp");
@@ -1763,6 +1818,14 @@ void epPlots()
     ofile->cd("..");
     ofile->mkdir("EpVsEta");;
     ofile->cd("EpVsEta");
+    muonEpTrueEcalvsEta->Write();
+    muonEpRecEcalvsEta->Write();
+    muonEpTrueHcalvsEta->Write();
+    muonEpRecHcalvsEta->Write();
+    pionEpTrueEcalvsEta->Write();
+    pionEpRecEcalvsEta->Write();
+    pionEpTrueHcalvsEta->Write();
+    pionEpRecHcalvsEta->Write();
     mupiEpTrueEcalvsEta->Write();
     mupiEpRecEcalvsEta->Write();
     mupiEpTrueHcalvsEta->Write();

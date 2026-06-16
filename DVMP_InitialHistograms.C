@@ -57,18 +57,18 @@ void DVMP_InitialHistograms()
 
 
     std::vector<int> sixColourScheme = {
+    TColor::GetColor("#f89c20"),     // yellow
+    TColor::GetColor("#e42536"),     // red
+    TColor::GetColor("#5790fc"),     // blue
     TColor::GetColor("#7021dd"),     // violet
     TColor::GetColor("#964a8b"),     // grape
-    TColor::GetColor("#e42536"),     // red
-    TColor::GetColor("#f89c20"),     // yellow
-    TColor::GetColor("#5790fc"),     // blue
     TColor::GetColor("#9c9ca1"),     // grey
     };
 
     TString infileN = "outputs/DVMP_JPsi_AnalysisOutput_10ifb_10x130ep.root";
     TFile *inFile = new TFile(infileN);
 
-    std::string outFileDir = "outputs/InitialHistgrams/";
+    std::string outFileDir = "outputs/InitialHistograms/";
     std::string outfilename = outFileDir + "DVMP_JPsi_InitialHists_10ifb_10x130ep.root";
 
     // Set output file for the histograms
@@ -76,17 +76,100 @@ void DVMP_InitialHistograms()
 
     // Load Eta and Momentum Histograms
 
+    TH1D *electronEta = (TH1D*) inFile->Get("electrons/electronEta");
+    TH1D *matchedElectronEta = (TH1D*) inFile->Get("electrons/matchedElectronEta");
+
     TH2D *electronEtaMom = (TH2D*) inFile->Get("electrons/electronEtaMom");
     TH2D *matchedElectronEtaMom = (TH2D*) inFile->Get("electrons/matchedElectronEtaMom");
+
+    TH1D *protonEta = (TH1D*) inFile->Get("protons/protonEta");
+    TH1D *matchedProtonEta = (TH1D*) inFile->Get("protons/matchedProtonEta");
 
     TH2D *protonEtaMom = (TH2D*) inFile->Get("protons/protonEtaMom");
     TH2D *matchedProtonEtaMom = (TH2D*) inFile->Get("protons/matchedProtonEtaMom");
 
+    TH1D *muonEta = (TH1D*) inFile->Get("muons/muonEta");
+    TH1D *matchedMuonEta = (TH1D*) inFile->Get("muons/matchedMuonEta");
+
     TH2D *muonEtaMom = (TH2D*) inFile->Get("muons/muonEtaMom");
     TH2D *matchedMuonEtaMom = (TH2D*) inFile->Get("muons/matchedMuonEtaMom");
 
+    TH1D *JPsiEta = (TH1D*) inFile->Get("JPsi/JPsiEta");
+    TH1D *matchedJPsiEta = (TH1D*) inFile->Get("JPsi/matchedJPsiEta");
+
     TH2D *JPsiEtaMom = (TH2D*) inFile->Get("JPsi/JPsiEtaMom");
     TH2D *matchedJPsiEtaMom = (TH2D*) inFile->Get("JPsi/matchedJPsiEtaMom");
+
+    // Plot all eta plots on the same axis
+
+    TLegend *etaLegend = new TLegend(0.65, 0.7, 0.8, 0.9);
+
+    TCanvas *C_eta = new TCanvas("C_eta", "Eta Distributions", 1900, 1000);
+    electronEta->SetFillColor(sixColourScheme[0]);
+    electronEta->SetFillStyle(3001);
+    etaLegend->AddEntry(electronEta, "Electrons", "f");
+    electronEta->GetXaxis()->SetRangeUser(-10, 15);
+    electronEta->GetXaxis()->SetTitle("#eta");
+    electronEta->Draw("HIST");
+    protonEta->SetFillColor(sixColourScheme[1]);
+    protonEta->SetFillStyle(3001);
+    etaLegend->AddEntry(protonEta, "Protons", "f");
+    protonEta->Draw("HIST SAME");
+    JPsiEta->SetFillColor(sixColourScheme[2]);
+    JPsiEta->SetFillStyle(3001);
+    etaLegend->AddEntry(JPsiEta, "J/Psi", "f");
+    muonEta->SetFillColor(sixColourScheme[3]);
+    muonEta->SetFillStyle(3001);
+    etaLegend->AddEntry(muonEta, "Muons", "f");
+    muonEta->Draw("HIST SAME");
+    JPsiEta->Draw("HIST SAME");
+    etaLegend->Draw();
+    C_eta->Update();
+    C_eta->SaveAs("outputs/InitialHistograms/10x130ep_etaDistributions.pdf");
+
+    TCanvas *C_etaMatched = new TCanvas("C_etaMatched", "Eta Distributions for Reconstructed Tracks", 1900, 1000);
+    matchedProtonEta->SetFillColor(sixColourScheme[1]);
+    matchedProtonEta->SetFillStyle(3001);
+    matchedProtonEta->GetXaxis()->SetRangeUser(-10, 15);
+    matchedProtonEta->GetXaxis()->SetTitle("#eta");
+    matchedProtonEta->Draw("HIST");
+    matchedElectronEta->SetFillColor(sixColourScheme[0]);
+    matchedElectronEta->SetFillStyle(3001);
+    matchedElectronEta->Draw("HIST SAME");
+    matchedJPsiEta->SetFillColor(sixColourScheme[2]);
+    matchedJPsiEta->SetFillStyle(3001);
+    matchedMuonEta->SetFillColor(sixColourScheme[3]);
+    matchedMuonEta->SetFillStyle(3001);
+    matchedMuonEta->Draw("HIST SAME");
+    matchedJPsiEta->Draw("HIST SAME");
+    etaLegend->Draw();
+
+    TLine *CentralDetectorL = new TLine(-3.7, 0, -3.7, matchedProtonEta->GetBinContent(matchedProtonEta->GetMaximumBin()));
+    CentralDetectorL->SetLineColor(kBlack);
+    CentralDetectorL->SetLineStyle(2);   // dashed (optional)
+    CentralDetectorL->SetLineWidth(2);
+    CentralDetectorL->Draw();
+
+    TLine *BarrelL = new TLine(-0.85, 0, -0.85, matchedProtonEta->GetBinContent(matchedProtonEta->GetMaximumBin()));
+    BarrelL->SetLineColor(sixColourScheme[5]);
+    BarrelL->SetLineStyle(2);   // dashed (optional)
+    BarrelL->SetLineWidth(2);
+    BarrelL->Draw();
+
+    TLine *BarrelR = new TLine(0.85, 0, 0.85, matchedProtonEta->GetBinContent(matchedProtonEta->GetMaximumBin()));
+    BarrelR->SetLineColor(sixColourScheme[5]);
+    BarrelR->SetLineStyle(2);   // dashed (optional)
+    BarrelR->SetLineWidth(2);
+    BarrelR->Draw();
+
+    TLine *CentralDetectorR = new TLine(3.7, 0, 3.7, matchedProtonEta->GetBinContent(matchedProtonEta->GetMaximumBin()));
+    CentralDetectorR->SetLineColor(kBlack);
+    CentralDetectorR->SetLineStyle(2);   // dashed (optional)
+    CentralDetectorR->SetLineWidth(2);
+    CentralDetectorR->Draw();
+
+    C_etaMatched->Update();
+    C_etaMatched->SaveAs("outputs/InitialHistograms/10x130ep_etaMatchedDistributions.pdf");
 
     // Define canvases and legends for the 2D histograms
 
@@ -112,7 +195,7 @@ void DVMP_InitialHistograms()
         C_electronEtaMom->Update();
     }
 
-    C_electronEtaMom->SaveAs("outputs/InitialHistgrams/10x130ep_electronEtaMom.pdf");
+    C_electronEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_electronEtaMom.pdf");
 
     TCanvas *C_matchedElectronEtaMom = new TCanvas("C_matchedElectronEtaMom", "Matched Electron eta vs Momentum", 1900, 1000);
     matchedElectronEtaMom->GetXaxis()->SetRangeUser(-5, 1);
@@ -136,11 +219,11 @@ void DVMP_InitialHistograms()
         C_matchedElectronEtaMom->Update();
     }
 
-    C_matchedElectronEtaMom->SaveAs("outputs/InitialHistgrams/10x130ep_matchedElectronEtaMom.pdf");
+    C_matchedElectronEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_matchedElectronEtaMom.pdf");
 
     TCanvas *C_protonEtaMom = new TCanvas("C_protonEtaMom", "Proton eta vs Momentum", 1900, 1000);
     protonEtaMom->GetXaxis()->SetRangeUser(3, 10);
-    protonEtaMom->GetYaxis()->SetRangeUser(100, 140);
+    protonEtaMom->GetYaxis()->SetRangeUser(50, 150);
     protonEtaMom->Draw("COLZ");
     C_protonEtaMom->SetLogz();
     C_protonEtaMom->Update();
@@ -161,12 +244,12 @@ void DVMP_InitialHistograms()
         C_protonEtaMom->Update();
     }
 
-    C_protonEtaMom->SaveAs("outputs/InitialHistgrams/10x130ep_protonEtaMom.pdf");
+    C_protonEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_protonEtaMom.pdf");
 
 
     TCanvas *C_matchedProtonEtaMom = new TCanvas("C_matchedProtonEtaMom", "Matched Proton eta vs Momentum", 1900, 1000);
     matchedProtonEtaMom->GetXaxis()->SetRangeUser(3, 10);
-    matchedProtonEtaMom->GetYaxis()->SetRangeUser(100, 140);
+    matchedProtonEtaMom->GetYaxis()->SetRangeUser(50, 150);
     matchedProtonEtaMom->Draw("COLZ");
     C_matchedProtonEtaMom->SetLogz();
     C_matchedProtonEtaMom->Update();
@@ -187,7 +270,57 @@ void DVMP_InitialHistograms()
         C_matchedProtonEtaMom->Update();
     }
 
-    C_matchedProtonEtaMom->SaveAs("outputs/InitialHistgrams/10x130ep_matchedProtonEtaMom.pdf");
+    C_matchedProtonEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_matchedProtonEtaMom.pdf");
+
+
+    TCanvas *C_jpsiEtaMom = new TCanvas("C_jpsiEtaMom", "J/Psi eta vs Momentum", 1900, 1000);
+    JPsiEtaMom->GetXaxis()->SetRangeUser(-5, 5);
+    JPsiEtaMom->GetYaxis()->SetRangeUser(0, 20);
+    JPsiEtaMom->Draw("COLZ");
+    C_jpsiEtaMom->Update();
+
+    TPaletteAxis *palette_jpsiEtaMom = (TPaletteAxis*)JPsiEtaMom->GetListOfFunctions()->FindObject("palette");
+
+    if (palette_jpsiEtaMom) {
+        // SetPosition(x1, y1, x2, y2)
+        palette_jpsiEtaMom->SetX1NDC(0.840); // Move slightly right of the frame
+        palette_jpsiEtaMom->SetX2NDC(0.875); // Width of the palette
+        palette_jpsiEtaMom->SetY1NDC(0.155); // Align with bottom margin
+        palette_jpsiEtaMom->SetY2NDC(0.955); // Align with top margin
+        
+        // Optional: Offset the axis labels so they don't overlap the box
+        palette_jpsiEtaMom->SetLabelOffset(0.01);
+        
+        C_jpsiEtaMom->Modified();
+        C_jpsiEtaMom->Update();
+    }
+
+    C_jpsiEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_jpsiEtaMom.pdf");
+
+
+    TCanvas *C_matchedJPsiEtaMom = new TCanvas("C_matchedJPsiEtaMom", "Matched J/Psi eta vs Momentum", 1900, 1000);
+    matchedJPsiEtaMom->GetXaxis()->SetRangeUser(-5, 5);
+    matchedJPsiEtaMom->GetYaxis()->SetRangeUser(0, 20);
+    matchedJPsiEtaMom->Draw("COLZ");
+    C_matchedJPsiEtaMom->Update();
+
+    TPaletteAxis *palette_matchedJPsiEtaMom = (TPaletteAxis*)matchedJPsiEtaMom->GetListOfFunctions()->FindObject("palette");
+
+    if (palette_matchedJPsiEtaMom) {
+        // SetPosition(x1, y1, x2, y2)
+        palette_matchedJPsiEtaMom->SetX1NDC(0.840); // Move slightly right of the frame
+        palette_matchedJPsiEtaMom->SetX2NDC(0.875); // Width of the palette
+        palette_matchedJPsiEtaMom->SetY1NDC(0.155); // Align with bottom margin
+        palette_matchedJPsiEtaMom->SetY2NDC(0.955); // Align with top margin
+        
+        // Optional: Offset the axis labels so they don't overlap the box
+        palette_matchedJPsiEtaMom->SetLabelOffset(0.01);
+        
+        C_matchedJPsiEtaMom->Modified();
+        C_matchedJPsiEtaMom->Update();
+    }
+
+    C_matchedJPsiEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_matchedJPsiEtaMom.pdf");
 
     TCanvas *C_muonEtaMom = new TCanvas("C_muonEtaMom", "Muon eta vs Momentum", 1900, 1000);
     muonEtaMom->GetXaxis()->SetRangeUser(-5, 5);
@@ -211,7 +344,7 @@ void DVMP_InitialHistograms()
         C_muonEtaMom->Update();
     }
 
-    C_muonEtaMom->SaveAs("outputs/InitialHistgrams/10x130ep_muonEtaMom.pdf");
+    C_muonEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_muonEtaMom.pdf");
 
 
     TCanvas *C_matchedMuonEtaMom = new TCanvas("C_matchedMuonEtaMom", "Matched Muon eta vs Momentum", 1900, 1000);
@@ -236,6 +369,6 @@ void DVMP_InitialHistograms()
         C_matchedMuonEtaMom->Update();
     }
 
-    C_matchedMuonEtaMom->SaveAs("outputs/InitialHistgrams/10x130ep_matchedMuonEtaMom.pdf");
+    C_matchedMuonEtaMom->SaveAs("outputs/InitialHistograms/10x130ep_matchedMuonEtaMom.pdf");
 
 }

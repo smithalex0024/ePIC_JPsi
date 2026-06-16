@@ -65,10 +65,10 @@ void DVMP_KinematicHistograms()
     TColor::GetColor("#9c9ca1"),     // grey
     };
 
-    TString infileN = "outputs/DVMP_SimCampaign_JPsi_AnalysisOutput_10ifb_10x130ep.root";
+    TString infileN = "outputs/DVMP_JPsi_AnalysisOutput_10ifb_18x275ep.root";
     TFile *inFile = new TFile(infileN);
 
-    std::string outfilename = "outputs/DVMP_SimCampaign_JPsi_hists_10ifb_10x130ep.root";
+    std::string outfilename = "outputs/KinematicHistograms/DVMP_JPsi_hists_10ifb_18x275ep.root";
 
     // Set output file for the histograms
     TFile *ofile = TFile::Open(outfilename.c_str(),"RECREATE");

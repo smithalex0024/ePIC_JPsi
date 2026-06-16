@@ -91,13 +91,16 @@ void DVMP_JPsi_Analysis()
         sizeTrees[i].tree->SetBranchAddress("p", &sizeTrees[i].p);
     }
 
+    TF1 *Ep_etaCut = new TF1("Ep_etaCut", "gaus -1", -4, 4);
+    Ep_etaCut->SetParameters(-3.82364, -0.149864, 2.18806);
+
 
     TF1 *tDistFit = new TF1("tDistFit", "[0]*exp([1]*x)", 0, 2);
 
     TF1 *fBT_true = new TF1("fBT_true", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
     TF1 *fBT_recon = new TF1("fBT_recon", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
 
-    TString infile="eicReconOutput/EICreconOut_JPsiMuMu_02ifb_09x275ep_Pruned.root";
+    TString infile="eicReconOutput/EICreconOut_JPsiMuMu_10ifb_18x275ep_Pruned.root";
     //TString infile="dis_background/DIS_Q2_1_10_10x130ep_Pruned.root";
     
     std::string filename = infile.Data();
@@ -120,7 +123,7 @@ void DVMP_JPsi_Analysis()
     }
 
     double protonEnergy = std::stod(proton_energy); 
-    double lumi = 02.5; // Luminosity in fb^-1, adjust as needed
+    double lumi = 10.0; // Luminosity in fb^-1, adjust as needed
 
     std::cout << "Extracted beam config: " << beam_config << std::endl;
     std::cout << "Proton energy: " << protonEnergy << std::endl;
@@ -412,17 +415,6 @@ void DVMP_JPsi_Analysis()
             fflush (stderr);
         }
 
-        if (trackEng.GetSize() != 3) // Only look at events with 3 tracks
-        { 
-            cutEvents[0]++;
-            continue; 
-        }
-        if ((trackEng[0] == 0. || trackEng[1] == 0. || trackEng[2] == 0.) && (trackCharge[0] + trackCharge[1] + trackCharge[2] != 1.)) // Remove events with zero energy tracks and wrong charge sum
-        { 
-            cutEvents[0]++;
-            continue; 
-        }
-
         // Reset vectors
         for (int i=0; i<3; i++)
         {
@@ -574,6 +566,17 @@ void DVMP_JPsi_Analysis()
           {
             truet_XbjkC->Fill(t_truth);
           }
+        }
+
+        if (trackEng.GetSize() != 3) // Only look at events with 3 tracks
+        { 
+            cutEvents[0]++;
+            continue; 
+        }
+        if ((trackEng[0] == 0. || trackEng[1] == 0. || trackEng[2] == 0.) && (trackCharge[0] + trackCharge[1] + trackCharge[2] != 1.)) // Remove events with zero energy tracks and wrong charge sum
+        { 
+            cutEvents[0]++;
+            continue; 
         }
         
 
@@ -739,11 +742,11 @@ void DVMP_JPsi_Analysis()
                                         simuAssocEcalBarrelImg, simuAssocEcalBarrelScFi, simuAssocEcalEndcapP, simuAssocEcalEndcapN, simuAssocHcalBarrel, simuAssocHcalEndcapP, simuAssocLFHcal, simuAssocHcalEndcapN);
                 
 
-            if (muonFinderReturn >= -4.5 && trackCharge[i] == 1.0)
+            if (muonFinderReturn >= Ep_etaCut->Eval(recoTrackMom[i].Eta()) && trackCharge[i] == 1.0)
             {
                 recoTrackIndex[1] = i;
             }
-            else if (muonFinderReturn >= -4.5 && trackCharge[i] == -1.0) 
+            else if (muonFinderReturn >= Ep_etaCut->Eval(recoTrackMom[i].Eta()) && trackCharge[i] == -1.0) 
             {
                 recoTrackIndex[2] = i;
             }
