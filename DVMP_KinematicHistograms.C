@@ -65,12 +65,12 @@ void DVMP_KinematicHistograms()
     TColor::GetColor("#9c9ca1"),     // grey
     };
 
-    TString infileN = "outputs/DVMP_JPsi_AnalysisOutput_10ifb_10x130ep.root";
+    TString infileN = "outputs/DVMP_JPsi_AnalysisOutput_10ifb_18x275ep.root";
     TFile *inFile = new TFile(infileN);
 
     double lumi = 10.0; // Luminosity in fb^-1, adjust as needed
 
-    std::string outfilename = "outputs/KinematicHistograms/DVMP_JPsi_hists_10ifb_10x130ep.root";
+    std::string outfilename = "outputs/KinematicHistograms/DVMP_JPsi_hists_10ifb_18x275ep.root";
 
     // Set output file for the histograms
     TFile *ofile = TFile::Open(outfilename.c_str(),"RECREATE");
@@ -166,7 +166,7 @@ void DVMP_KinematicHistograms()
     trueQ2->Draw("HIST P");
     C_TrueQ2->Update();
 
-    C_TrueQ2->SaveAs("outputs/KinematicHistograms/10x130ep_trueQ2.pdf");
+    C_TrueQ2->SaveAs("outputs/KinematicHistograms/18x275ep_trueQ2.pdf");
 
     TCanvas *C_Truey = new TCanvas("C_Truey", "C_Truey", 1900, 1000);
     truey->Scale(1.0/(lumi*10e5));
@@ -177,7 +177,7 @@ void DVMP_KinematicHistograms()
     truey->Draw("HIST P");
     C_Truey->Update();
 
-    C_Truey->SaveAs("outputs/KinematicHistograms/10x130ep_truey.pdf");
+    C_Truey->SaveAs("outputs/KinematicHistograms/18x275ep_truey.pdf");
 
     TCanvas *C_Truex = new TCanvas("C_Truex", "C_Truex", 1900, 1000);
     truex->Scale(1.0/(lumi*10e5));
@@ -190,7 +190,7 @@ void DVMP_KinematicHistograms()
     C_Truex->SetLogy();
     C_Truex->Update();
 
-    C_Truex->SaveAs("outputs/KinematicHistograms/10x130ep_truex.pdf");
+    C_Truex->SaveAs("outputs/KinematicHistograms/18x275ep_truex.pdf");
 
     TCanvas *C_Truet = new TCanvas("C_Truet", "C_Truet", 1900, 1000);
     truet->GetXaxis()->SetTitle("-t (GeV^2)");
@@ -200,7 +200,7 @@ void DVMP_KinematicHistograms()
     truet->Draw("HIST P");
     C_Truet->Update();
 
-    C_Truet->SaveAs("outputs/KinematicHistograms/10x130ep_truet.pdf");
+    C_Truet->SaveAs("outputs/KinematicHistograms/18x275ep_truet.pdf");
 
     //
     // Q2 diff
@@ -247,7 +247,7 @@ void DVMP_KinematicHistograms()
     legend_Q2diff->Draw();
     //text_Q2diff->Draw();
 
-    C_Q2diff->SaveAs("outputs/KinematicHistograms/10x130ep_Q2diff.pdf");
+    C_Q2diff->SaveAs("outputs/KinematicHistograms/18x275ep_Q2diff.pdf");
 
     //
     // y diff
@@ -294,7 +294,7 @@ void DVMP_KinematicHistograms()
     legend_ydiff->Draw();
     //text_ydiff->Draw();
 
-    C_ydiff->SaveAs("outputs/KinematicHistograms/10x130ep_ydiff.pdf");
+    C_ydiff->SaveAs("outputs/KinematicHistograms/18x275ep_ydiff.pdf");
 
     //
     // x diff
@@ -341,7 +341,7 @@ void DVMP_KinematicHistograms()
     legend_xdiff->Draw();
     //text_xdiff->Draw();
 
-    C_xdiff->SaveAs("outputs/KinematicHistograms/10x130ep_xdiff.pdf");
+    C_xdiff->SaveAs("outputs/KinematicHistograms/18x275ep_xdiff.pdf");
     
     //
     // t diff
@@ -388,7 +388,7 @@ void DVMP_KinematicHistograms()
     legend_tdiff->Draw();
     //text_tdiff->Draw();
 
-    C_tdiff->SaveAs("outputs/KinematicHistograms/10x130ep_tdiff.pdf");
+    C_tdiff->SaveAs("outputs/KinematicHistograms/18x275ep_tdiff.pdf");
 
     //
     // Muon angle
@@ -429,7 +429,7 @@ void DVMP_KinematicHistograms()
     //legend_MuonAngle->Draw();
     //text_MuonAngle->Draw();
     
-    C_MuonAngle->SaveAs("outputs/KinematicHistograms/10x130ep_MuonAngle.pdf");
+    C_MuonAngle->SaveAs("outputs/KinematicHistograms/18x275ep_MuonAngle.pdf");
 
     //
     // Missing mass
@@ -464,7 +464,7 @@ void DVMP_KinematicHistograms()
     //legend_MissingMass->Draw();
     //text_MissingMass->Draw();
     
-    C_MissingMass->SaveAs("outputs/KinematicHistograms/10x130ep_MissingMass.pdf");
+    C_MissingMass->SaveAs("outputs/KinematicHistograms/18x275ep_MissingMass.pdf");
 
     //
     // Missing mass squared
@@ -499,7 +499,7 @@ void DVMP_KinematicHistograms()
     //legend_MissingMass2->Draw();
     //text_MissingMass2->Draw();
 
-    C_MissingMass2->SaveAs("outputs/KinematicHistograms/10x130ep_MissingMass2.pdf");
+    C_MissingMass2->SaveAs("outputs/KinematicHistograms/18x275ep_MissingMass2.pdf");
 
     //
     // True Invariant mass
@@ -566,7 +566,7 @@ void DVMP_KinematicHistograms()
     //legend_InvMassRec->Draw();
     //text_InvMassRec->Draw();
 
-    C_InvMassRec->SaveAs("outputs/KinematicHistograms/10x130ep_InvMassRec.pdf");
+    C_InvMassRec->SaveAs("outputs/KinematicHistograms/18x275ep_InvMassRec.pdf");
     
     //
     // recon kinematics
@@ -589,7 +589,7 @@ void DVMP_KinematicHistograms()
     legend_ReconQ2_DA->Draw();
     C_ReconQ2_DA->Update();
 
-    C_ReconQ2_DA->SaveAs("outputs/KinematicHistograms/10x130ep_reconQ2_DA.pdf");
+    C_ReconQ2_DA->SaveAs("outputs/KinematicHistograms/18x275ep_reconQ2_DA.pdf");
 
     TCanvas *C_Recony_DA = new TCanvas("C_Recony_DA", "C_Recony_DA", 1900, 1000);
     TLegend* legend_Recony_DA = new TLegend(0.4, 0.7, 0.65, 0.9);
@@ -608,7 +608,7 @@ void DVMP_KinematicHistograms()
     legend_Recony_DA->Draw();
     C_Recony_DA->Update();
 
-    C_Recony_DA->SaveAs("outputs/KinematicHistograms/10x130ep_recony_DA.pdf");
+    C_Recony_DA->SaveAs("outputs/KinematicHistograms/18x275ep_recony_DA.pdf");
 
     TCanvas *C_Teconx_DA = new TCanvas("C_Teconx_DA", "C_Teconx_DA", 1900, 1000);
     TLegend* legend_Reconx_DA = new TLegend(0.4, 0.7, 0.65, 0.9);
@@ -629,7 +629,7 @@ void DVMP_KinematicHistograms()
     C_Teconx_DA->SetLogy();
     C_Teconx_DA->Update();
 
-    C_Teconx_DA->SaveAs("outputs/KinematicHistograms/10x130ep_reconx_DA.pdf");
+    C_Teconx_DA->SaveAs("outputs/KinematicHistograms/18x275ep_reconx_DA.pdf");
 
 
     TCanvas *C_Recont_eXBABE = new TCanvas("C_Recont_eXBABE", "C_Recont_eXBABE", 1900, 1000);
@@ -656,7 +656,7 @@ void DVMP_KinematicHistograms()
     legend_Recont_eXBABE->Draw();
     C_Recont_eXBABE->Update();
 
-    C_Recont_eXBABE->SaveAs("outputs/KinematicHistograms/10x130ep_recont_eXBABE.pdf");
+    C_Recont_eXBABE->SaveAs("outputs/KinematicHistograms/18x275ep_recont_eXBABE.pdf");
 
     TCanvas *C_Recont_eXBABE_scaled = new TCanvas("C_Recont_eXBABE_scaled", "C_Recont_eXBABE_scaled", 1900, 1000);
     TLegend* legend_Recont_eXBABE_scaled = new TLegend(0.4, 0.7, 0.65, 0.9);
@@ -673,7 +673,7 @@ void DVMP_KinematicHistograms()
     legend_Recont_eXBABE_scaled->Draw();
     C_Recont_eXBABE_scaled->Update();
 
-    C_Recont_eXBABE_scaled->SaveAs("outputs/KinematicHistograms/10x130ep_recont_eXBABE_scaled.pdf");
+    C_Recont_eXBABE_scaled->SaveAs("outputs/KinematicHistograms/18x275ep_recont_eXBABE_scaled.pdf");
 
     //
     // t_xbjk
@@ -714,7 +714,7 @@ void DVMP_KinematicHistograms()
     //text_t_xbjk->Draw();
     C_t_xbjk->Update();
 
-    C_t_xbjk->SaveAs("outputs/KinematicHistograms/10x130ep_t_xbjk.pdf");
+    C_t_xbjk->SaveAs("outputs/KinematicHistograms/18x275ep_t_xbjk.pdf");
 
     //
     // bT distribution
@@ -725,6 +725,7 @@ void DVMP_KinematicHistograms()
 
     fBT_recon->SetMarkerColor(sixColourScheme[4]);
     fBT_recon->GetYaxis()->SetMaxDigits(3);
+    fBT_recon->GetXaxis()->SetRangeUser(0.0, 1.6);
     fBT_recon->GetXaxis()->SetTitle("b_{T} (fm)");
     fBT_recon->GetYaxis()->SetTitle("F(^{}b_{T})/ #int F(^{}b_{T}) d^{}b_{T}");
     fBT_recon->SetMarkerSize(1.75);
@@ -751,6 +752,6 @@ void DVMP_KinematicHistograms()
     //text_bT->Draw();
     C_bT->Update();
 
-    C_bT->SaveAs("outputs/KinematicHistograms/10x130ep_t_bT.pdf");
+    C_bT->SaveAs("outputs/KinematicHistograms/18x275ep_t_bT.pdf");
 
 }

@@ -94,8 +94,8 @@ void DVMP_JPsi_Analysis()
     TF1 *Ep_etaCut = new TF1("Ep_etaCut", "gaus -1", -4, 4);
     Ep_etaCut->SetParameters(-3.82364, -0.149864, 2.18806);
 
-    TString infile="eicReconOutput/EICreconOut_JPsiMuMu_10ifb_10x130ep_Pruned.root";
-    //TString infile="dis_background/DIS_Q2_1_10_10x130ep_Pruned.root";
+    TString infile="eicReconOutput/EICreconOut_JPsiMuMu_10ifb_18x275ep_Pruned.root";
+    //TString infile="dis_background/DIS_Q2_1_10_18x275ep_Pruned.root";
     
     std::string filename = infile.Data();
     std::string beam_config;
@@ -1075,25 +1075,53 @@ void DVMP_JPsi_Analysis()
     double A_recont = tDistFit->GetParameter(0);
     double B_recont = tDistFit->GetParameter(1);
 
+    // Define the 2D Hankel Transform with the input x interpreted as femtometers
+    auto hankel2DFunc_in_fm = [](double *x, double *par) {
+        double bT_fm = x[0]; // The x-axis is now explicitly in fm
+        double A     = par[0];
+        double B     = par[1]; 
 
-    TF1 *fBT_true = new TF1("fBT_true", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
-    TF1 *fBT_recon = new TF1("fBT_recon", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
+        double bT_GeV_inv = bT_fm / 0.197327; 
+
+        double integral = 0.0;
+        double t_max = 1.6; 
+        int steps = 400;    
+        double dt = t_max / steps;
+
+        for (int i = 0; i < steps; ++i) {
+            double t = (i + 0.5) * dt;
+            // The argument inside BesselJ0 remains dimensionless: GeV^-1 * GeV
+            integral += std::exp(-B * t) * TMath::BesselJ0(bT_GeV_inv * std::sqrt(t)) * dt;
+        }
+        return A * integral;
+    };
+
+    // Define functions with a physical spatial range (0 to 5 fm)
+    TF1 *fBT_true  = new TF1("fBT_true", hankel2DFunc_in_fm, 0.0, 1.6, 2);
+    TF1 *fBT_recon = new TF1("fBT_recon", hankel2DFunc_in_fm, 0.0, 1.6, 2);
 
     fBT_true->SetParameter(0, A_true);
     fBT_true->SetParameter(1, -B_true);
     fBT_recon->SetParameter(0, A_recont);
     fBT_recon->SetParameter(1, -B_recont);
 
-    double truefBT_integral = fBT_true->Integral(0, 20);
-    double reconfBT_integral = fBT_recon->Integral(0, 20);
+    double truefBT_integral_2D = 0.0;
+    double reconfBT_integral_2D = 0.0;
+    double db = 0.001; 
+
+    for (double b = 0.0; b <= 5.0; b += db) {
+        // Area element = 2 * pi * b * f(b) * db
+        truefBT_integral_2D  += 2.0 * TMath::Pi() * b * fBT_true->Eval(b) * db;
+        reconfBT_integral_2D += 2.0 * TMath::Pi() * b * fBT_recon->Eval(b) * db;
+    }
     
-    TF1 *fBT_true_normalised = new TF1("fBT_true_normalised", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", -20, 20);
-    fBT_true_normalised->SetParameter(0, A_true/truefBT_integral);
+    // Create the normalized versions using the same fm-axis definition
+    TF1 *fBT_true_normalised = new TF1("fBT_true_normalised", hankel2DFunc_in_fm, 0.0, 1.6, 2);
+    fBT_true_normalised->SetParameter(0, A_true / truefBT_integral_2D);
     fBT_true_normalised->SetParameter(1, -B_true);
 
-
-    TF1 *fBT_recon_normalised = new TF1("fBT_recon_normalised", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", -20, 20);
-    fBT_recon_normalised->SetParameter(0, A_recont/reconfBT_integral);
+    TF1 *fBT_recon_normalised = new TF1("fBT_recon_normalised", hankel2DFunc_in_fm, 0.0, 1.6, 2);
+    fBT_recon_normalised->SetParameter(0, A_recont / reconfBT_integral_2D);
     fBT_recon_normalised->SetParameter(1, -B_recont);
 
     // Write histograms to file
