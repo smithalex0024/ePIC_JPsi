@@ -94,13 +94,7 @@ void DVMP_JPsi_Analysis()
     TF1 *Ep_etaCut = new TF1("Ep_etaCut", "gaus -1", -4, 4);
     Ep_etaCut->SetParameters(-3.82364, -0.149864, 2.18806);
 
-
-    TF1 *tDistFit = new TF1("tDistFit", "[0]*exp([1]*x)", 0, 2);
-
-    TF1 *fBT_true = new TF1("fBT_true", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
-    TF1 *fBT_recon = new TF1("fBT_recon", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
-
-    TString infile="eicReconOutput/EICreconOut_JPsiMuMu_10ifb_18x275ep_Pruned.root";
+    TString infile="eicReconOutput/EICreconOut_JPsiMuMu_10ifb_10x130ep_Pruned.root";
     //TString infile="dis_background/DIS_Q2_1_10_10x130ep_Pruned.root";
     
     std::string filename = infile.Data();
@@ -924,7 +918,8 @@ void DVMP_JPsi_Analysis()
         ROOT::Math::PxPyPzEVector scatp4MomR_corr_transverse = ROOT::Math::PxPyPzEVector(Px_miss, Py_miss, Pz_corr, sqrt(Pt_miss*Pt_miss + Pz_corr*Pz_corr + pMass*pMass));
         
         
-        y_e =(beamp4Mom.Dot(beamE4Mom - scatE4MomR))/(beamE4Mom.Dot(beamE4Mom));
+        y_e = (beamp4Mom.Dot(beamE4Mom - scatE4MomR))/(beamp4Mom.Dot(beamE4Mom));
+        //std::cout << "Electron method y: " <<  y_e << ", Numerator: " << beamp4Mom.Dot(beamE4Mom - scatE4MomR) << ", Denominator: " << beamp4Mom.Dot(beamE4Mom) << std::endl;
         Q2_e = -(beamE4Mom - scatE4MomR).mag2();
         x_e = Q2_e/(4*beamE4Mom.E()*beamp4Mom.E()*y_e);
 
@@ -1053,12 +1048,24 @@ void DVMP_JPsi_Analysis()
 
     t_acceptanceScale->Divide(truet);
     recont_eXBABE_scaled->Divide(t_acceptanceScale);
+    recont_XbjkA->Divide(t_acceptanceScale);
+    recont_XbjkB->Divide(t_acceptanceScale);
+    recont_XbjkC->Divide(t_acceptanceScale);
 
     truet->Scale(1.0/(lumi*10e5)); // Scale by luminosity to get cross section
     truet->GetYaxis()->SetTitle("d#sigma/dt (nb/GeV^{2})");
 
     recont_eXBABE_scaled->Scale(1.0/(lumi*10e5)); // Scale by luminosity to get cross section
     recont_eXBABE_scaled->GetYaxis()->SetTitle("d#sigma/dt (nb/GeV^{2})");
+
+    recont_XbjkA->Scale(1.0/(lumi*10e5));
+    recont_XbjkA->GetYaxis()->SetTitle("d#sigma/dt (nb/GeV^{2})");
+    recont_XbjkB->Scale(1.0/(lumi*10e5));
+    recont_XbjkB->GetYaxis()->SetTitle("d#sigma/dt (nb/GeV^{2})");
+    recont_XbjkC->Scale(1.0/(lumi*10e5));
+    recont_XbjkC->GetYaxis()->SetTitle("d#sigma/dt (nb/GeV^{2})");
+
+    TF1 *tDistFit = new TF1("tDistFit", "[0]*exp([1]*x)", 0, 2);
 
     truet->Fit(tDistFit, "R");
     double A_true = tDistFit->GetParameter(0);
@@ -1068,35 +1075,24 @@ void DVMP_JPsi_Analysis()
     double A_recont = tDistFit->GetParameter(0);
     double B_recont = tDistFit->GetParameter(1);
 
+
+    TF1 *fBT_true = new TF1("fBT_true", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
+    TF1 *fBT_recon = new TF1("fBT_recon", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
+
     fBT_true->SetParameter(0, A_true);
     fBT_true->SetParameter(1, -B_true);
     fBT_recon->SetParameter(0, A_recont);
     fBT_recon->SetParameter(1, -B_recont);
 
-    std::vector<double> bT;
-    std::vector<double> fBT_recon_values;
-
-    for (int nBins = 0; nBins < truet->GetNbinsX(); nBins++)
-    {
-        double bT_binCenter = truet->GetBinCenter(nBins+1)*10;
-        double fBT_recon_value = fBT_recon->Eval(bT_binCenter);
-        bT.push_back(bT_binCenter);
-        fBT_recon_values.push_back(fBT_recon->Eval(bT_binCenter));
-    }
-
-    TGraph *g_fBT_recon = new TGraph(truet->GetNbinsX(), bT.data(), fBT_recon_values.data());
-    g_fBT_recon->SetName("g_fBT_recon");
-    g_fBT_recon->SetTitle("f_{BT} from Reconstructed t;b_{T} (GeV^{2});f_{BT}");
-
     double truefBT_integral = fBT_true->Integral(0, 20);
     double reconfBT_integral = fBT_recon->Integral(0, 20);
     
-    TF1 *fBT_true_normalised = new TF1("fBT_true_normalised", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
+    TF1 *fBT_true_normalised = new TF1("fBT_true_normalised", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", -20, 20);
     fBT_true_normalised->SetParameter(0, A_true/truefBT_integral);
     fBT_true_normalised->SetParameter(1, -B_true);
 
 
-    TF1 *fBT_recon_normalised = new TF1("fBT_recon_normalised", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", 0, 20);
+    TF1 *fBT_recon_normalised = new TF1("fBT_recon_normalised", "(([0]*[1])/([1]*[1] + x*x))*(1-exp(-1.6*[1])*cos(1.6*x)) +  (([0]*x)/([1]*[1] + x*x))*(exp(-1.6*[1])*sin(1.6*x))", -20, 20);
     fBT_recon_normalised->SetParameter(0, A_recont/reconfBT_integral);
     fBT_recon_normalised->SetParameter(1, -B_recont);
 
@@ -1246,7 +1242,6 @@ void DVMP_JPsi_Analysis()
     ofile->cd("bTDistributions");
     fBT_true->Write();
     fBT_recon->Write();
-    g_fBT_recon->Write();
     fBT_true_normalised->Write();
     fBT_recon_normalised->Write();
     ofile->cd("..");
